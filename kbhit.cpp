@@ -35,6 +35,7 @@
 #include <getopt.h>
 #include <cstdlib>
 #include <cstring>
+#include <sysexits.h>
 
 static struct termios original_termios;
 static bool terminal_modified = false;
@@ -82,7 +83,7 @@ bool set_raw_mode() {
 void signal_handler(int sig) {
     (void)sig; // Suppress unused parameter warning
     restore_terminal();
-    exit(0);
+    exit(EX_OK);
 }
 
 // Check if character is printable
@@ -177,7 +178,7 @@ int main(int argc, char* argv[]) {
             case 'k':
                 if (strlen(optarg) != 1) {
                     std::cerr << "Error: Exit key must be a single character\n";
-                    return 1;
+                    return EX_USAGE;
                 }
                 exit_key = optarg[0];
                 break;
@@ -185,20 +186,20 @@ int main(int argc, char* argv[]) {
                 exit_count = atoi(optarg);
                 if (exit_count <= 0) {
                     std::cerr << "Error: Exit count must be a positive integer\n";
-                    return 1;
+                    return EX_USAGE;
                 }
                 break;
             case 'h':
                 print_usage(argv[0]);
-                return 0;
+                return EX_OK;
             case 'v':
                 print_version();
-                return 0;
+                return EX_OK;
             case '?':
                 std::cerr << "Try '" << argv[0] << " --help' for more information.\n";
-                return 1;
+                return EX_USAGE;
             default:
-                return 1;
+                return EX_USAGE;
         }
     }
     
@@ -213,7 +214,7 @@ int main(int argc, char* argv[]) {
     // Switch to raw mode
     if (!set_raw_mode()) {
         std::cerr << "Failed to set terminal to raw mode\n";
-        return 1;
+        return EX_OSERR;
     }
     
     std::cout << "kbhit - Key press monitor started\r\n";
@@ -232,7 +233,7 @@ int main(int argc, char* argv[]) {
             if (c == (unsigned char)exit_key) {
                 consecutive_exit_keys++;
                 if (consecutive_exit_keys >= exit_count) {
-                    std::cout << "\r\nExiting...\n";
+                    std::cout << "\r\nExiting...\r\n";
                     break;
                 }
             } else {
@@ -242,5 +243,5 @@ int main(int argc, char* argv[]) {
     }
     
     restore_terminal();
-    return 0;
+    return EX_OK;
 }
