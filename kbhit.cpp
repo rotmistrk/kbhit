@@ -138,7 +138,7 @@ void print_char_info(unsigned char c) {
             default: std::cout << "CTRL"; break;
         }
     }
-    std::cout << std::endl;
+    std::cout << "\r\n";
 }
 
 void print_usage(const char* program_name) {
@@ -216,9 +216,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     
-    std::cout << "kbhit - Key press monitor started\n";
-    std::cout << "Press '" << exit_key << "' " << exit_count << " times consecutively to exit\n";
-    std::cout << "All control sequences will be shown as individual characters\n\n";
+    std::cout << "kbhit - Key press monitor started\r\n";
+    std::cout << "Press '" << exit_key << "' " << exit_count << " times consecutively to exit\r\n";
+    std::cout << "All control sequences will be shown as individual characters\r\n\n";
     
     int consecutive_exit_keys = 0;
     unsigned char c;
@@ -232,7 +232,7 @@ int main(int argc, char* argv[]) {
             if (c == (unsigned char)exit_key) {
                 consecutive_exit_keys++;
                 if (consecutive_exit_keys >= exit_count) {
-                    std::cout << "\nExiting...\n";
+                    std::cout << "\r\nExiting...\n";
                     break;
                 }
             } else {
